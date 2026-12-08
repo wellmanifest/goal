@@ -1,0 +1,85 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-010",
+  "summary": "Adopt wellmanifest/new-project 0.20.168",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-010/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/**",
+    "AGENTS.md",
+    "project/new-ticket.sh",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "601182c0770e0ac33f48ca7443c3f599431d04ff",
+    "targetBranch": "main",
+    "outcome": "Adopt published wellmanifest/new-project 0.20.168 (b7d2de9ad8d1e993262d99cd92d89dfede23a116) from 0.20.162.",
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": "8e6b51dc91a2ac7e1e771908e0fac5e12da0b9a0",
+      "toRevision": "b7d2de9ad8d1e993262d99cd92d89dfede23a116"
+    },
+    "nonGoals": [
+      "Do not modify goal runtime behavior or version in this governance ticket"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 5,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Upgrade managed governance files from 0.20.162 to 0.20.168 via Goal and synchronize pyproject.toml.",
+      "components": [
+        {
+          "name": "managed-governance-adoption",
+          "paths": [
+            ".governance/**",
+            "AGENTS.md",
+            "project/new-ticket.sh",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert commit on branch or revert merge commit to restore 0.20.162 lock."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "goal governance adopt --target-root . --source-revision b7d2de9ad8d1e993262d99cd92d89dfede23a116 --check",
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root .",
+          "pytest -q"
+        ],
+        "evidence": "Goal check, governance gate, wellman check, and pytest pass."
+      }
+    ]
+  }
+}
