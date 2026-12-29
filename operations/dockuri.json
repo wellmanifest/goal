@@ -42,7 +42,36 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {"description": "Parsed JSON value"}
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {"description": "Parsed JSON value"}
+                  },
+                  {"type": "string"},
+                  {"type": "number"},
+                  {"type": "boolean"},
+                  {"type": "null"}
+                ]
+              }
+            },
+            {"type": "string"},
+            {"type": "number"},
+            {"type": "boolean"},
+            {"type": "null"}
+          ]
+        }
       }
     },
     {
