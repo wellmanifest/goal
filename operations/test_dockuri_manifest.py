@@ -95,6 +95,38 @@ class GoalDockuriManifestTests(unittest.TestCase):
         self.assertIsNone(resolved["goal_check_shape"](catalog, schema, schema))
         self.assertIsNone(resolved["goal_validate"](catalog, schema))
 
+        read_schema = next(
+            op["outputSchema"] for op in manifest["operations"] if op["id"] == "goal_read_json"
+        )
+        self.assertEqual(read_schema.get("type"), "array")
+        self.assertEqual(read_schema.get("minItems"), 2)
+        self.assertEqual(read_schema.get("maxItems"), 2)
+        for op in manifest["operations"]:
+            self._assert_closed_output_schema(op["outputSchema"], op["id"])
+
+    def _assert_closed_output_schema(self, schema: dict, context: str) -> None:
+        self.assertIsInstance(schema, dict, context)
+        if "anyOf" in schema:
+            self.assertTrue(schema["anyOf"], f"{context}: empty anyOf")
+            for idx, branch in enumerate(schema["anyOf"]):
+                self._assert_closed_output_schema(branch, f"{context}.anyOf[{idx}]")
+            return
+        if "description" in schema and "type" not in schema:
+            return
+        schema_type = schema.get("type")
+        if schema_type == "object":
+            additional = schema.get("additionalProperties")
+            self.assertTrue(
+                additional is False or (isinstance(additional, dict) and bool(additional)),
+                f"{context}: object outputSchema must be closed",
+            )
+        elif schema_type == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, f"{context}: array items required")
+            self._assert_closed_output_schema(items, f"{context}.items")
+        else:
+            self.assertIn(schema_type, {"string", "integer", "number", "boolean", "null"}, context)
+
 
 if __name__ == "__main__":
     unittest.main()
