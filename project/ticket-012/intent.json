@@ -21,5 +21,57 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9f1b9b404743b46f2f6653ffcae5264ae7e2b6dc",
+    "targetBranch": "main",
+    "outcome": "Close goal_read_json outputSchema in operations/dockuri.json as a closed 2-element JSON array (minItems: 2, maxItems: 2) and add recursive closure assertions in operations/test_dockuri_manifest.py.",
+    "nonGoals": [
+      "Do not change operation IDs, URIs, effects, runtimeRef, inputSchema, or grants_execution_authority: false.",
+      "Do not modify foreign worktree ticket-010."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Replace open array outputSchema on goal_read_json in operations/dockuri.json with a bounded 2-element array of typed JSON values matching operations/conformance.py:read_json.",
+      "components": [
+        {
+          "name": "goal-dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json",
+            "operations/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Tighten outputSchema for goal_read_json in operations/dockuri.json to a closed 2-element JSON array."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s operations -p '*test*.py' -q",
+          "PYTHONDONTWRITEBYTECODE=1 ruff check operations/test_dockuri_manifest.py"
+        ],
+        "evidence": "43 unittest tests pass (recursive schema closure check) and ruff passes."
+      }
+    ]
+  }
 }
