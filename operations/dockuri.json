@@ -1,0 +1,94 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-goal",
+  "repository": "https://github.com/wellmanifest/goal",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "goal_canonical",
+      "name": "goal_canonical",
+      "uri": "proc://wellmanifest-goal/catalog/canonical/v1",
+      "desc": "Serialize a JSON-compatible value into canonical deterministic JSON without mutating disk.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:canonical",
+      "tags": ["goal", "canonical"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {}
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "goal_read_json",
+      "name": "goal_read_json",
+      "uri": "proc://wellmanifest-goal/catalog/read-json/v1",
+      "desc": "Read a regular non-symlink JSON file strictly and return the parsed value and SHA-256 digest.",
+      "effects": ["read"],
+      "runtimeRef": "operations/conformance.py:read_json",
+      "tags": ["goal", "read", "json"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "goal_check_shape",
+      "name": "goal_check_shape",
+      "uri": "proc://wellmanifest-goal/schema/check-shape/v1",
+      "desc": "Validate a value against the closed Goal JSON Schema subset fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:check_shape",
+      "tags": ["goal", "schema", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "schema", "document"],
+        "properties": {
+          "value": {},
+          "schema": {"type": "object"},
+          "document": {"type": "object"},
+          "location": {"type": "string"},
+          "depth": {"type": "integer", "minimum": 0}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "goal_validate",
+      "name": "goal_validate",
+      "uri": "proc://wellmanifest-goal/catalog/validate/v1",
+      "desc": "Validate a Goal catalog document against its schema, ownership provenance, and secret checks.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/conformance.py:validate",
+      "tags": ["goal", "catalog", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data", "schema"],
+        "properties": {
+          "data": {"type": "object"},
+          "schema": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    }
+  ]
+}
