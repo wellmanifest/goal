@@ -106,20 +106,37 @@ class GoalDockuriManifestTests(unittest.TestCase):
 
     def _assert_closed_output_schema(self, schema: dict, context: str) -> None:
         self.assertIsInstance(schema, dict, context)
+        if "const" in schema or "enum" in schema:
+            return
         if "anyOf" in schema:
             self.assertTrue(schema["anyOf"], f"{context}: empty anyOf")
             for idx, branch in enumerate(schema["anyOf"]):
                 self._assert_closed_output_schema(branch, f"{context}.anyOf[{idx}]")
             return
-        if "description" in schema and "type" not in schema:
+        if "oneOf" in schema:
+            self.assertTrue(schema["oneOf"], f"{context}: empty oneOf")
+            for idx, branch in enumerate(schema["oneOf"]):
+                self._assert_closed_output_schema(branch, f"{context}.oneOf[{idx}]")
             return
         schema_type = schema.get("type")
+        if isinstance(schema_type, list):
+            self.assertTrue(schema_type, f"{context}: empty type list")
+            allowed = {"string", "integer", "number", "boolean", "array", "object", "null"}
+            self.assertTrue(set(schema_type).issubset(allowed), context)
+            return
         if schema_type == "object":
             additional = schema.get("additionalProperties")
-            self.assertTrue(
-                additional is False or (isinstance(additional, dict) and bool(additional)),
-                f"{context}: object outputSchema must be closed",
+            if additional is False:
+                self.assertIsInstance(schema.get("properties"), dict, context)
+                return
+            self.assertIsInstance(
+                additional, dict, f"{context}: object outputSchema must be closed"
             )
+            self.assertTrue(
+                any(k in additional for k in ("type", "const", "enum", "anyOf", "oneOf")),
+                f"{context}: additionalProperties must declare an explicit type or combinator",
+            )
+            self._assert_closed_output_schema(additional, f"{context}.additionalProperties")
         elif schema_type == "array":
             items = schema.get("items")
             self.assertIsInstance(items, dict, f"{context}: array items required")
